@@ -4,6 +4,7 @@ import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import app from '@adonisjs/core/services/app'
 import { randomBytes } from 'node:crypto'
+import { resolve, sep } from 'node:path'
 import { sanitizeFilename } from '../utils/fs.js'
 import { deleteFileSchema, getJobStatusSchema } from '#validators/rag'
 
@@ -50,7 +51,12 @@ export default class RagController {
   public async getJobStatus({ request, response }: HttpContext) {
     const reqData = await request.validateUsing(getJobStatusSchema)
 
-    const fullPath = app.makePath(RagService.UPLOADS_STORAGE_PATH, reqData.filePath)
+    const basePath = resolve(app.makePath(RagService.UPLOADS_STORAGE_PATH))
+    const fullPath = resolve(app.makePath(RagService.UPLOADS_STORAGE_PATH, reqData.filePath))
+    if (!fullPath.startsWith(basePath + sep)) {
+      return response.status(400).json({ error: 'Invalid file path' })
+    }
+
     const status = await EmbedFileJob.getStatus(fullPath)
 
     if (!status.exists) {

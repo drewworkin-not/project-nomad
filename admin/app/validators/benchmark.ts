@@ -11,3 +11,9 @@ export const submitBenchmarkValidator = vine.compile(
     benchmark_id: vine.string().optional(),
   })
 )
+
+export const updateBenchmarkSettingsSchema = vine.compile(
+  vine.object({
+    allow_anonymous_submission: vine.boolean().optional(),
+  })
+)

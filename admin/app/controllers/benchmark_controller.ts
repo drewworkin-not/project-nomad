@@ -1,7 +1,7 @@
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import { BenchmarkService } from '#services/benchmark_service'
-import { runBenchmarkValidator, submitBenchmarkValidator } from '#validators/benchmark'
+import { runBenchmarkValidator, submitBenchmarkValidator, updateBenchmarkSettingsSchema } from '#validators/benchmark'
 import { RunBenchmarkJob } from '#jobs/run_benchmark_job'
 import type { BenchmarkType } from '../../types/benchmark.js'
 import { randomUUID } from 'node:crypto'
@@ -258,7 +258,7 @@ export default class BenchmarkController {
    */
   async updateSettings({ request, response }: HttpContext) {
     const { default: BenchmarkSetting } = await import('#models/benchmark_setting')
-    const body = request.body()
+    const body = await request.validateUsing(updateBenchmarkSettingsSchema)
 
     if (body.allow_anonymous_submission !== undefined) {
       await BenchmarkSetting.setValue(

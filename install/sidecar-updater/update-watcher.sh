@@ -135,6 +135,15 @@ while true; do
         # Remove the request file to prevent re-processing
         rm -f "$REQUEST_FILE"
 
+        # Validate target_tag format to prevent sed injection
+        if ! echo "$TARGET_TAG" | grep -qE '^[a-zA-Z0-9._-]+$'; then
+            log "ERROR: Invalid target tag format: '${TARGET_TAG}' — must be alphanumeric with ._- only"
+            write_status "error" 0 "Invalid target tag format"
+            sleep 5
+            write_status "idle" 0 "Ready for update requests"
+            continue
+        fi
+
         if perform_update "$TARGET_TAG"; then
             log "Update completed successfully"
         else

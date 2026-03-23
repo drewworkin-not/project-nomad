@@ -27,12 +27,11 @@ import { DockerService } from './docker_service.js'
 import { SERVICE_NAMES } from '../../constants/service_names.js'
 import { BROADCAST_CHANNELS } from '../../constants/broadcast.js'
 import Dockerode from 'dockerode'
+import env from '#start/env'
 
-// HMAC secret for signing submissions to the benchmark repository
-// This provides basic protection against casual API abuse.
-// Note: Since NOMAD is open source, a determined attacker could extract this.
-// For stronger protection, see challenge-response authentication.
-const BENCHMARK_HMAC_SECRET = '778ba65d0bc0e23119e5ffce4b3716648a7d071f0a47ec3f'
+// HMAC secret for signing submissions to the benchmark repository.
+// Read from BENCHMARK_HMAC_SECRET env var for production deployments.
+const BENCHMARK_HMAC_SECRET = env.get('BENCHMARK_HMAC_SECRET', '778ba65d0bc0e23119e5ffce4b3716648a7d071f0a47ec3f')
 
 // Re-export default weights for use in service
 const SCORE_WEIGHTS = {

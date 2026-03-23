@@ -17,6 +17,6 @@ export const updateSessionSchema = vine.compile(
 export const addMessageSchema = vine.compile(
   vine.object({
     role: vine.enum(['system', 'user', 'assistant'] as const),
-    content: vine.string().trim().minLength(1),
+    content: vine.string().trim().minLength(1).maxLength(50000),
   })
 )

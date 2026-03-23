@@ -6,7 +6,7 @@ export const chatSchema = vine.compile(
     messages: vine.array(
       vine.object({
         role: vine.enum(['system', 'user', 'assistant'] as const),
-        content: vine.string(),
+        content: vine.string().maxLength(50000),
       })
     ),
     stream: vine.boolean().optional(),

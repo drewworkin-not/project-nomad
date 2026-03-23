@@ -1,28 +1,34 @@
 FROM node:22-slim AS base
 
-# Install bash & curl for entrypoint script compatibility, graphicsmagick for pdf2pic, and vips-dev & build-base for sharp 
-RUN apt-get update && apt-get install -y bash curl graphicsmagick libvips-dev build-essential
+# Runtime dependencies only — no compilers in production
+RUN apt-get update && apt-get install -y bash curl graphicsmagick libvips-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Build base with compilers for native modules (sharp, etc.)
+FROM base AS build-base
+RUN apt-get update && apt-get install -y build-essential \
+    && rm -rf /var/lib/apt/lists/*
 
 # All deps stage
-FROM base AS deps
+FROM build-base AS deps
 WORKDIR /app
 ADD admin/package.json admin/package-lock.json ./
 RUN npm ci
 
 # Production only deps stage
-FROM base AS production-deps
+FROM build-base AS production-deps
 WORKDIR /app
 ADD admin/package.json admin/package-lock.json ./
 RUN npm ci --omit=dev
 
 # Build stage
-FROM base AS build
+FROM build-base AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules /app/node_modules
 ADD admin/ ./
 RUN node ace build
 
-# Production stage
+# Production stage — no build-essential, smaller attack surface
 FROM base
 ARG VERSION=dev
 ARG BUILD_DATE
